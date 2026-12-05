@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace SwagIndustries\Melodiia\Tests\Behat\Context;
 
+use Behat\Step\Given;
+use Behat\Step\Then;
 use TestApplication\Entity\Todo;
 use Webmozart\Assert\Assert;
 
 class TodoContext extends AbstractContext
 {
-    /**
-     * @Given there are some todos
-     */
+    #[Given('there are some todos')]
     public function thereAreSome()
     {
         $entityManager = $this->getContainer()->get('doctrine')->getManager();
@@ -33,9 +33,7 @@ class TodoContext extends AbstractContext
         $entityManager->flush();
     }
 
-    /**
-     * @Given there are many todos
-     */
+    #[Given('there are many todos')]
     public function thereAreMany()
     {
         $entityManager = $this->getContainer()->get('doctrine')->getManager();
@@ -53,9 +51,7 @@ class TodoContext extends AbstractContext
         $entityManager->flush();
     }
 
-    /**
-     * @Given there is one todo ":content"
-     */
+    #[Given('there is one todo ":content"')]
     public function thereIsOneTodo($content)
     {
         $entityManager = $this->getContainer()->get('doctrine')->getManager();
@@ -68,9 +64,7 @@ class TodoContext extends AbstractContext
         $entityManager->flush();
     }
 
-    /**
-     * @Then todo with content ":content" should not exists
-     */
+    #[Then('todo with content ":content" should not exists')]
     public function todoWithContentShouldNotExists($content)
     {
         $repo = $this->getTodoRepo();
