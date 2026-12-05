@@ -5,29 +5,30 @@ declare(strict_types=1);
 namespace SwagIndustries\Melodiia\Tests\Behat\Context;
 
 use Behat\Gherkin\Node\PyStringNode;
+use Behat\Hook\BeforeScenario;
+use Behat\Step\Given;
+use Behat\Step\Then;
+use Behat\Step\When;
 use Doctrine\ORM\Tools\SchemaTool;
 use Webmozart\Assert\Assert;
 
 class BasicsContext extends AbstractContext
 {
-    /**
-     * @BeforeScenario
-     */
+    #[BeforeScenario]
     public function resetDb()
     {
+        $entityManager = $this->getContainer()->get('doctrine')->getManager();
+        // The connection may already be open (e.g. after cache warmup): close it before deleting the SQLite file.
+        $entityManager->getConnection()->close();
         @unlink(dirname(__DIR__) . '/../TestApplication/var/data.db');
 
-        $entityManager = $this->getContainer()->get('doctrine')->getManager();
         $metadatas = $entityManager->getMetadataFactory()->getAllMetadata();
         $schemaTool = new SchemaTool($entityManager);
         $schemaTool->createSchema($metadatas);
     }
 
-    /**
-     * @When I make a :verb request on :uri
-     *
-     * @Given I make a :verb request on :uri with the content:
-     */
+    #[When('I make a :verb request on :uri')]
+    #[Given('I make a :verb request on :uri with the content:')]
     public function iMakeARequestOn($uri, $verb = 'GET', ?PyStringNode $content = null)
     {
         if ($content instanceof PyStringNode) {
@@ -36,19 +37,14 @@ class BasicsContext extends AbstractContext
         $this->request($uri, $verb, $content);
     }
 
-    /**
-     * @Then the status code is :statusCode
-     */
+    #[Then('the status code is :statusCode')]
     public function theStatusCodeIs($statusCode)
     {
         $this->assertResponseCode($statusCode);
     }
 
-    /**
-     * @Then I should retrieve:
-     *
-     * @Given the last response contains:
-     */
+    #[Then('I should retrieve:')]
+    #[Given('the last response contains:')]
     public function iShouldRetrieve(PyStringNode $string)
     {
         $json = $this->getLastResponse()->getContent();
@@ -64,9 +60,7 @@ class BasicsContext extends AbstractContext
         }
     }
 
-    /**
-     * @Then I should retrieve a stacktrace formatted in JSON
-     */
+    #[Then('I should retrieve a stacktrace formatted in JSON')]
     public function iShouldRetrieveAStacktraceFormattedInJson()
     {
         $json = $this->getLastResponse()->getContent();
@@ -77,18 +71,14 @@ class BasicsContext extends AbstractContext
         Assert::keyExists($content, 'trace');
     }
 
-    /**
-     * @Then the last response is empty
-     */
+    #[Then('the last response is empty')]
     public function theLastResponseIsEmpty()
     {
         $responseContent = $this->getLastResponse()->getContent();
         Assert::isEmpty($responseContent);
     }
 
-    /**
-     * @Then the http code is :httpCode
-     */
+    #[Then('the http code is :httpCode')]
     public function theHttpCodeIs($httpCode)
     {
         Assert::same($this->getLastResponse()->getStatusCode(), (int) $httpCode);

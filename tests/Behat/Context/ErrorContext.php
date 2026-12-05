@@ -4,21 +4,19 @@ declare(strict_types=1);
 
 namespace SwagIndustries\Melodiia\Tests\Behat\Context;
 
+use Behat\Step\Given;
+use Behat\Step\Then;
 use Webmozart\Assert\Assert;
 
 class ErrorContext extends AbstractContext
 {
-    /**
-     * @Given I create a todo without required information
-     */
+    #[Given('I create a todo without required information')]
     public function iCreateATodoWithoutRequiredInformations()
     {
         $this->request('/todos', 'POST', '{}');
     }
 
-    /**
-     * @Then a violation for :field should exist
-     */
+    #[Then('a violation for :field should exist')]
     public function aViolationForShouldExists($field)
     {
         $responseDecoded = $this->lastResponseAsArray();

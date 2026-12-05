@@ -36,12 +36,13 @@ jobs:
         name: Unit tests
         strategy:
             matrix:
-                php: [ 8.3, 8.4, 8.5 ]
+                php: [ 8.4, 8.5, 8.6 ]
                 os: [ ubuntu-latest ]
+                dependencies: [ highest ]
                 include:
-                    -   os: [ ubuntu-latest ]
-                        php: 8.2
-                        composer-flag: "'--prefer-lowest'"
+                    -   os: ubuntu-latest
+                        php: 8.4
+                        dependencies: lowest
 
         runs-on: ${{ matrix.os }}
         steps:
@@ -55,13 +56,13 @@ jobs:
                 id: cache-composer
                 with:
                     path: ~/.composer/cache
-                    key: composer-php-${{ matrix.php }}-${{ github.sha }}
+                    key: composer-php-${{ matrix.php }}-${{ matrix.dependencies }}-${{ github.sha }}
 
             -   name: Valid composer.json
                 run: make test.composer
 
             -   name: Install dependencies
-                run: composer update --prefer-dist --no-progress --no-plugins ${{ matrix.composer-flag }}
+                run: composer update --prefer-dist --no-progress --no-plugins ${{ matrix.dependencies == 'lowest' && '--prefer-lowest' || '' }}
 
             -   name: Run PHPUnit tests
                 run: make test.phpunit
@@ -70,12 +71,13 @@ jobs:
         name: Functionnal tests
         strategy:
             matrix:
-                php: [ 8.3, 8.4, 8.5 ]
+                php: [ 8.4, 8.5, 8.6 ]
                 os: [ ubuntu-latest ]
+                dependencies: [ highest ]
                 include:
-                    -   os: [ ubuntu-latest ]
-                        php: 8.2
-                        composer-flag: "'--prefer-lowest'"
+                    -   os: ubuntu-latest
+                        php: 8.4
+                        dependencies: lowest
 
         runs-on: ${{ matrix.os }}
 
@@ -91,11 +93,14 @@ jobs:
                 id: cache-composer
                 with:
                     path: ~/.composer/cache
-                    key: composer-php-${{ matrix.php }}-${{ github.sha }}
+                    key: composer-php-${{ matrix.php }}-${{ matrix.dependencies }}-${{ github.sha }}
 
 
             -   name: Install dependencies
-                run: composer update --prefer-dist --no-progress --no-suggest --no-plugins ${{ matrix.composer-flag }}
+                run: composer update --prefer-dist --no-progress --no-suggest --no-plugins ${{ matrix.dependencies == 'lowest' && '--prefer-lowest' || '' }}
 
             -   name: Run Behat tests
                 run: make test.behat
+                env:
+                    # Old releases of third-party packages trigger PHP 8.4 deprecations (see behat.dist.php)
+                    BEHAT_IGNORE_DEPRECATIONS: ${{ matrix.dependencies == 'lowest' && '1' || '' }}

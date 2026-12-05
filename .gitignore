@@ -6,3 +6,4 @@ tests/TestApplication/var
 .couscous
 .phpunit.result.cache
 .idea
+tests/TestApplication/config/schema.json

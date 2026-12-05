@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Support for PHP 8.6
+
+### Removed
+
+- Support for PHP 8.2 and 8.3 (PHP 8.4 or higher is now required)
+
 ## [0.12.2] 2026-10-10
 
 ### Added
